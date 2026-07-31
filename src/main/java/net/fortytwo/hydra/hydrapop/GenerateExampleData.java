@@ -8,13 +8,15 @@ import hydra.encode.pg.Model;
 import hydra.json.Encode;
 import hydra.json.Writer;
 import hydra.json.model.Value;
+import hydra.overlay.java.dsl.Literals;
+import hydra.overlay.java.pg.dsl.Graphs;
+import hydra.overlay.java.util.Either;
+import hydra.overlay.java.util.PersistentMap;
 import hydra.pg.model.Edge;
 import hydra.pg.model.Graph;
 import hydra.pg.model.GraphSchema;
 import hydra.pg.model.PropertyKey;
 import hydra.pg.model.Vertex;
-import hydra.util.Either;
-import hydra.util.PersistentMap;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -57,7 +59,7 @@ public class GenerateExampleData {
         // Invalid graph variants for validation tests
         writeJsonFile(outputDir, "missing_required_property.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal id1 = hydra.dsl.Literals.int32(1);
+                    Literal id1 = Literals.int32(1);
                     Vertex<Literal> marko = vertices.get(id1);
                     java.util.Map<PropertyKey, Literal> props = new java.util.HashMap<>(marko.properties);
                     props.remove(new PropertyKey("name"));
@@ -66,79 +68,82 @@ public class GenerateExampleData {
 
         writeJsonFile(outputDir, "wrong_id_type.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal stringId = hydra.dsl.Literals.string("notAnInt");
-                    vertices.put(stringId, ExampleGraphs.vertex("person", stringId,
-                            ExampleGraphs.properties("name", hydra.dsl.Literals.string("zaphod"))));
+                    Literal stringId = Literals.string("notAnInt");
+                    vertices.put(stringId, Graphs.vertex("person", stringId)
+                            .property("name", Literals.string("zaphod"))
+                            .build());
                 })));
 
         writeJsonFile(outputDir, "unexpected_vertex_label.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal id = hydra.dsl.Literals.int32(100);
-                    vertices.put(id, ExampleGraphs.vertex("robot", id,
-                            ExampleGraphs.properties("name", hydra.dsl.Literals.string("marvin"))));
+                    Literal id = Literals.int32(100);
+                    vertices.put(id, Graphs.vertex("robot", id)
+                            .property("name", Literals.string("marvin"))
+                            .build());
                 })));
 
         writeJsonFile(outputDir, "unexpected_edge_label.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal edgeId = hydra.dsl.Literals.int32(100);
-                    Literal id1 = hydra.dsl.Literals.int32(1);
-                    Literal id2 = hydra.dsl.Literals.int32(2);
-                    edges.put(edgeId, ExampleGraphs.edge("manages", edgeId, id1, id2,
-                            ExampleGraphs.properties()));
+                    Literal edgeId = Literals.int32(100);
+                    Literal id1 = Literals.int32(1);
+                    Literal id2 = Literals.int32(2);
+                    edges.put(edgeId, Graphs.edge("manages", edgeId, id1, id2).build());
                 })));
 
         writeJsonFile(outputDir, "property_value_type_mismatch.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal id1 = hydra.dsl.Literals.int32(1);
+                    Literal id1 = Literals.int32(1);
                     Vertex<Literal> marko = vertices.get(id1);
                     java.util.Map<PropertyKey, Literal> props = new java.util.HashMap<>(marko.properties);
-                    props.put(new PropertyKey("name"), hydra.dsl.Literals.int32(42));
+                    props.put(new PropertyKey("name"), Literals.int32(42));
                     vertices.put(id1, new Vertex<>(marko.label, marko.id, PersistentMap.fromMap(props)));
                 })));
 
         writeJsonFile(outputDir, "unexpected_property_key.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal id1 = hydra.dsl.Literals.int32(1);
+                    Literal id1 = Literals.int32(1);
                     Vertex<Literal> marko = vertices.get(id1);
                     java.util.Map<PropertyKey, Literal> props = new java.util.HashMap<>(marko.properties);
-                    props.put(new PropertyKey("favoriteColor"), hydra.dsl.Literals.string("blue"));
+                    props.put(new PropertyKey("favoriteColor"), Literals.string("blue"));
                     vertices.put(id1, new Vertex<>(marko.label, marko.id, PersistentMap.fromMap(props)));
                 })));
 
         writeJsonFile(outputDir, "wrong_in_vertex_label.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal edgeId = hydra.dsl.Literals.int32(100);
-                    Literal id1 = hydra.dsl.Literals.int32(1);
-                    Literal id3 = hydra.dsl.Literals.int32(3);
-                    edges.put(edgeId, ExampleGraphs.edge("knows", edgeId, id1, id3,
-                            ExampleGraphs.properties("weight", hydra.dsl.Literals.float64(0.5))));
+                    Literal edgeId = Literals.int32(100);
+                    Literal id1 = Literals.int32(1);
+                    Literal id3 = Literals.int32(3);
+                    edges.put(edgeId, Graphs.edge("knows", edgeId, id1, id3)
+                            .property("weight", Literals.float64(0.5))
+                            .build());
                 })));
 
         writeJsonFile(outputDir, "wrong_out_vertex_label.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal edgeId = hydra.dsl.Literals.int32(100);
-                    Literal id3 = hydra.dsl.Literals.int32(3);
-                    Literal id5 = hydra.dsl.Literals.int32(5);
-                    edges.put(edgeId, ExampleGraphs.edge("created", edgeId, id3, id5,
-                            ExampleGraphs.properties("weight", hydra.dsl.Literals.float64(0.5))));
+                    Literal edgeId = Literals.int32(100);
+                    Literal id3 = Literals.int32(3);
+                    Literal id5 = Literals.int32(5);
+                    edges.put(edgeId, Graphs.edge("created", edgeId, id3, id5)
+                            .property("weight", Literals.float64(0.5))
+                            .build());
                 })));
 
         writeJsonFile(outputDir, "missing_required_edge_property.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal edgeId = hydra.dsl.Literals.int32(100);
-                    Literal id1 = hydra.dsl.Literals.int32(1);
-                    Literal id2 = hydra.dsl.Literals.int32(2);
-                    edges.put(edgeId, ExampleGraphs.edge("knows", edgeId, id1, id2,
-                            ExampleGraphs.properties()));
+                    Literal edgeId = Literals.int32(100);
+                    Literal id1 = Literals.int32(1);
+                    Literal id2 = Literals.int32(2);
+                    edges.put(edgeId, Graphs.edge("knows", edgeId, id1, id2).build());
                 })));
 
         writeJsonFile(outputDir, "unknown_edge_endpoint.json",
                 encodeGraphToJson(buildModifiedGraph((vertices, edges) -> {
-                    Literal edgeId = hydra.dsl.Literals.int32(100);
-                    Literal id1 = hydra.dsl.Literals.int32(1);
-                    Literal idMissing = hydra.dsl.Literals.int32(999);
-                    edges.put(edgeId, ExampleGraphs.edge("knows", edgeId, id1, idMissing,
-                            ExampleGraphs.properties("weight", hydra.dsl.Literals.float64(0.5))));
+                    Literal edgeId = Literals.int32(100);
+                    Literal id1 = Literals.int32(1);
+                    Literal idMissing = Literals.int32(999);
+                    edges.put(edgeId, Graphs.edge("knows", edgeId, id1, idMissing)
+                            .property("weight", Literals.float64(0.5))
+                            .build());
                 })));
 
         System.out.println("Done. Wrote " + 12 + " JSON files.");

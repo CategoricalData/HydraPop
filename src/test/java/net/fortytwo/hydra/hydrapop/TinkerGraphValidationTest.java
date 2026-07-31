@@ -2,7 +2,10 @@ package net.fortytwo.hydra.hydrapop;
 
 import hydra.core.Literal;
 import hydra.core.LiteralType;
-import hydra.dsl.Literals;
+import hydra.overlay.java.dsl.Literals;
+import hydra.overlay.java.tinkerpop.coder.HydraGremlinBridge;
+import hydra.overlay.java.tinkerpop.coder.Validate;
+import hydra.overlay.java.util.Optional;
 import hydra.error.pg.InvalidEdgeError;
 import hydra.error.pg.InvalidElementPropertyError;
 import hydra.error.pg.InvalidGraphEdgeError;
@@ -12,7 +15,6 @@ import hydra.error.pg.InvalidPropertyError;
 import hydra.error.pg.InvalidVertexError;
 import hydra.pg.model.Graph;
 import hydra.pg.model.GraphSchema;
-import hydra.util.Optional;
 import hydra.validate.Pg;
 import hydra.validation.ValidationResult;
 
@@ -42,17 +44,16 @@ public class TinkerGraphValidationTest {
     private final GraphSchema<LiteralType> schema = ExampleGraphs.buildModernGraphSchema();
 
     private Optional<InvalidGraphError<Literal>> validate(TinkerGraph gremlinGraph) {
-        Graph<Literal> hydraGraph = HydraGremlinBridge.gremlinToHydra(gremlinGraph,
-                ExampleGraphs::objectToLiteral);
-        return validate(hydraGraph);
+        return Validate.validate(schema, gremlinGraph).getError();
     }
 
-    // Runs validation and collapses the ValidationResult to its first error (if any).
     private Optional<InvalidGraphError<Literal>> validate(Graph<Literal> hydraGraph) {
         ValidationResult<InvalidGraphError<Literal>> result = Pg.validateGraph(
                 Pg.defaultPgProfile(),
                 new ValidationResult<>(List.of(), List.of()),
-                ExampleGraphs::checkLiteral, schema, hydraGraph);
+                HydraGremlinBridge::checkLiteral,
+                schema,
+                hydraGraph);
         return result.errors.isEmpty()
                 ? Optional.none()
                 : Optional.given(result.errors.get(0));
@@ -97,7 +98,7 @@ public class TinkerGraphValidationTest {
     public void testUnknownEdgeEndpoint() {
         try (TinkerGraph g = TinkerFactory.createModern()) {
             Graph<Literal> hydraGraph = HydraGremlinBridge.gremlinToHydra(g,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             // Remove vadas (id=2) from vertices, leaving the knows edge (id=7) dangling
             java.util.Map<Literal, hydra.pg.model.Vertex<Literal>> vertices =

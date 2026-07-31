@@ -1,6 +1,9 @@
 package net.fortytwo.hydra.hydrapop;
 
 import hydra.core.Literal;
+import hydra.overlay.java.dsl.Literals;
+import hydra.overlay.java.pg.dsl.Graphs;
+import hydra.overlay.java.tinkerpop.coder.HydraGremlinBridge;
 import hydra.pg.model.Edge;
 import hydra.pg.model.Graph;
 import hydra.pg.model.PropertyKey;
@@ -18,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Tests for {@link HydraGremlinBridge}, including a round-trip test using the TinkerPop Modern graph.
+ * Tests for Hydra's TinkerPop bridge, including a round-trip test using the TinkerPop Modern graph.
  *
  * @see <a href="https://tinkerpop.apache.org/javadocs/current/full/org/apache/tinkerpop/gremlin/tinkergraph/structure/TinkerFactory.html">TinkerFactory</a>
  */
@@ -31,7 +34,7 @@ public class HydraGremlinBridgeTest {
 
         try (TinkerGraph gremlinGraph = TinkerGraph.open()) {
             HydraGremlinBridge.hydraToGremlin(hydraGraph, gremlinGraph,
-                    ExampleGraphs::literalToObject);
+                    HydraGremlinBridge::literalToObject);
 
             // Check vertex count
             long vertexCount = 0;
@@ -69,10 +72,10 @@ public class HydraGremlinBridgeTest {
 
         try (TinkerGraph gremlinGraph = TinkerGraph.open()) {
             HydraGremlinBridge.hydraToGremlin(original, gremlinGraph,
-                    ExampleGraphs::literalToObject);
+                    HydraGremlinBridge::literalToObject);
 
             Graph<Literal> roundTripped = HydraGremlinBridge.gremlinToHydra(gremlinGraph,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             assertEquals(6, roundTripped.vertices.size());
             assertEquals(6, roundTripped.edges.size());
@@ -88,10 +91,10 @@ public class HydraGremlinBridgeTest {
 
         try (TinkerGraph gremlinGraph = TinkerGraph.open()) {
             HydraGremlinBridge.hydraToGremlin(original, gremlinGraph,
-                    ExampleGraphs::literalToObject);
+                    HydraGremlinBridge::literalToObject);
 
             Graph<Literal> roundTripped = HydraGremlinBridge.gremlinToHydra(gremlinGraph,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             // Verify all vertices match
             assertEquals(original.vertices.size(), roundTripped.vertices.size());
@@ -134,37 +137,37 @@ public class HydraGremlinBridgeTest {
     public void testTinkerFactoryModernToHydra() {
         try (TinkerGraph modern = TinkerFactory.createModern()) {
             Graph<Literal> hydraGraph = HydraGremlinBridge.gremlinToHydra(modern,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             assertEquals(6, hydraGraph.vertices.size());
             assertEquals(6, hydraGraph.edges.size());
 
             // Spot-check marko
-            Literal markoId = hydra.dsl.Literals.int32(1);
+            Literal markoId = Literals.int32(1);
             Vertex<Literal> marko = hydraGraph.vertices.get(markoId);
             assertNotNull(marko, "marko vertex not found");
             assertEquals("person", marko.label.value);
-            assertEquals(hydra.dsl.Literals.string("marko"),
+            assertEquals(Literals.string("marko"),
                     marko.properties.get(new PropertyKey("name")));
-            assertEquals(hydra.dsl.Literals.int32(29),
+            assertEquals(Literals.int32(29),
                     marko.properties.get(new PropertyKey("age")));
 
             // Spot-check ripple
-            Literal rippleId = hydra.dsl.Literals.int32(5);
+            Literal rippleId = Literals.int32(5);
             Vertex<Literal> ripple = hydraGraph.vertices.get(rippleId);
             assertNotNull(ripple, "ripple vertex not found");
             assertEquals("software", ripple.label.value);
-            assertEquals(hydra.dsl.Literals.string("java"),
+            assertEquals(Literals.string("java"),
                     ripple.properties.get(new PropertyKey("lang")));
 
             // Spot-check knows edge (marko -> vadas)
-            Literal knowsId = hydra.dsl.Literals.int32(7);
+            Literal knowsId = Literals.int32(7);
             Edge<Literal> knows = hydraGraph.edges.get(knowsId);
             assertNotNull(knows, "knows edge not found");
             assertEquals("knows", knows.label.value);
             assertEquals(markoId, knows.out);
-            assertEquals(hydra.dsl.Literals.int32(2), knows.in);
-            assertEquals(hydra.dsl.Literals.float64(0.5d),
+            assertEquals(Literals.int32(2), knows.in);
+            assertEquals(Literals.float64(0.5d),
                     knows.properties.get(new PropertyKey("weight")));
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -178,7 +181,7 @@ public class HydraGremlinBridgeTest {
 
         try (TinkerGraph modern = TinkerFactory.createModern()) {
             Graph<Literal> fromTinkerPop = HydraGremlinBridge.gremlinToHydra(modern,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             assertEquals(handBuilt, fromTinkerPop);
         } catch (Exception e) {
@@ -192,17 +195,17 @@ public class HydraGremlinBridgeTest {
         Graph<Literal> handBuilt = ExampleGraphs.buildModernGraph();
 
         // Add an extra vertex
-        Vertex<Literal> zaphod = ExampleGraphs.vertex("person", hydra.dsl.Literals.int32(99),
-                ExampleGraphs.properties(
-                        "name", hydra.dsl.Literals.string("zaphod"),
-                        "age", hydra.dsl.Literals.int32(250)));
+        Vertex<Literal> zaphod = Graphs.vertex("person", Literals.int32(99))
+                .property("name", Literals.string("zaphod"))
+                .property("age", Literals.int32(250))
+                .build();
         java.util.Map<Literal, Vertex<Literal>> moreVertices = new java.util.HashMap<>(handBuilt.vertices);
         moreVertices.put(zaphod.id, zaphod);
         Graph<Literal> modified = new Graph<>(moreVertices, handBuilt.edges);
 
         try (TinkerGraph modern = TinkerFactory.createModern()) {
             Graph<Literal> fromTinkerPop = HydraGremlinBridge.gremlinToHydra(modern,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             assertNotEquals(modified, fromTinkerPop);
         } catch (Exception e) {
@@ -216,16 +219,16 @@ public class HydraGremlinBridgeTest {
         try (TinkerGraph modern = TinkerFactory.createModern()) {
             // TinkerPop -> Hydra
             Graph<Literal> hydraGraph = HydraGremlinBridge.gremlinToHydra(modern,
-                    ExampleGraphs::objectToLiteral);
+                    HydraGremlinBridge::objectToLiteral);
 
             // Hydra -> fresh TinkerPop
             try (TinkerGraph rebuilt = TinkerGraph.open()) {
                 HydraGremlinBridge.hydraToGremlin(hydraGraph, rebuilt,
-                        ExampleGraphs::literalToObject);
+                        HydraGremlinBridge::literalToObject);
 
                 // Hydra -> TinkerPop -> Hydra again
                 Graph<Literal> roundTripped = HydraGremlinBridge.gremlinToHydra(rebuilt,
-                        ExampleGraphs::objectToLiteral);
+                        HydraGremlinBridge::objectToLiteral);
 
                 // Verify structural equality
                 assertEquals(hydraGraph.vertices.size(), roundTripped.vertices.size());
