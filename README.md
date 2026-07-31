@@ -256,7 +256,7 @@ from gremlin_python.process.traversal import T
 from hydra.overlay.python.tinkerpop.coder import validate
 
 conn = DriverRemoteConnection('ws://localhost:8182/gremlin', 'g')
-g = traversal().with_remote(conn)
+g = traversal().with_(conn)
 client = Client('ws://localhost:8182/gremlin', 'g')
 
 def reset():
@@ -311,7 +311,7 @@ Add a vertex with an unknown label:
 
 ```python
 reset()
-g.addV('robot').property(T.id, 99).property('name', 'Marvin').iterate()
+g.add_v('robot').property(T.id, 99).property('name', 'Marvin').iterate()
 validate(schema, g)
 ```
 
@@ -329,6 +329,6 @@ Add a "created" edge to a person (should be person → software):
 reset()
 josh = g.V(4).next()
 marko = g.V(1).next()
-g.V(josh).addE('created').to(marko).property(T.id, 99).property('weight', 0.5).iterate()
+g.V(josh).add_e('created').to(marko).property(T.id, 99).property('weight', 0.5).iterate()
 validate(schema, g)
 ```

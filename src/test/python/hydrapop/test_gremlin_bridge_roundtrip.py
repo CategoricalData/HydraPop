@@ -52,7 +52,7 @@ def g():
 
     conn = DriverRemoteConnection(GREMLIN_URL, "g")
     try:
-        g = traversal().with_remote(conn)
+        g = traversal().with_(conn)
         g.V().drop().iterate()
         yield g
         g.V().drop().iterate()
