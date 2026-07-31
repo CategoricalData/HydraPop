@@ -18,16 +18,13 @@ HydraPop/
   src/
     main/
       java/net/fortytwo/hydra/hydrapop/
-        HydraGremlinBridge.java     # Bidirectional Hydra <-> TinkerPop conversion
         ExampleGraphs.java          # Source of truth: Modern graph schema + data
         GenerateExampleData.java    # Encodes Java data as JSON for Python
       python/hydrapop/
         decode.py                   # JSON -> Hydra PG model decoders
-        gremlin_bridge.py           # gremlinpython -> Hydra PG model conversion
-        validate.py                 # check_literal / show_literal / validate()
     test/
       java/net/fortytwo/hydra/hydrapop/
-        HydraGremlinBridgeTest.java   # Bridge tests (conversion + round-trips)
+        HydraGremlinBridgeTest.java   # Overlay bridge tests (conversion + round-trips)
         TinkerGraphValidationTest.java # Validation tests via TinkerPop
       python/hydrapop/
         test_validation.py            # Validation tests via JSON interchange
@@ -55,15 +52,15 @@ encodes the Java-defined schema and graphs as Hydra Terms and serializes them to
 
 - **`ExampleGraphs`** -- Source of truth for all example data. Builds the
   TinkerPop Modern graph schema (`GraphSchema<LiteralType>`) and graph
-  (`Graph<Literal>`) using Hydra's generated PG model builders. Also provides `literalToObject`,
-  `objectToLiteral`, `checkLiteral`, and `showLiteral` helpers.
+  (`Graph<Literal>`) using Hydra's generated PG overlay DSL.
 
-- **`HydraGremlinBridge`** -- Bidirectional conversion between Hydra and
-  TinkerPop property graphs. Generic over the value type.
+- **`hydra.overlay.java.tinkerpop.coder.HydraGremlinBridge`** -- Published
+  Hydra bridge for bidirectional conversion between Hydra and TinkerPop
+  property graphs.
 
-- **`Validate`** -- Convenience method for validating a TinkerPop graph
-  against a Hydra `GraphSchema`. Wraps the `gremlinToHydra` + `validateGraph`
-  pipeline.
+- **`hydra.overlay.java.tinkerpop.coder.Validate`** -- Published Hydra
+  convenience method for validating a TinkerPop graph against a Hydra
+  `GraphSchema`.
 
 - **`GenerateExampleData`** -- Encodes example data as JSON via Hydra's term
   encoder (`hydra.encode.pg.model.Model`) and JSON serializer
@@ -75,17 +72,9 @@ encodes the Java-defined schema and graphs as Hydra Terms and serializes them to
   (`GraphSchema`, `Graph`, `Vertex`, `Edge`, `Literal`, etc.). Adapted from
   the Hydra validatepg demo.
 
-- **`hydrapop.validate`** -- Provides the `check_literal` callback for
-  `hydra.validate.pg.validate_graph` (typed `InvalidValueError` in 0.15+),
-  plus a convenience `validate(schema, g)` function and `Result` class for
-  interactive use. The 0.14 `show_literal` callback is no longer required
-  by the kernel API but is retained for callers that want a human-readable
-  rendering of a Literal.
-
-- **`hydrapop.gremlin_bridge`** -- Converts a TinkerPop graph (via
-  gremlinpython `GraphTraversalSource`) into a Hydra `Graph[Literal]`.
-  Python equivalent of Java's `HydraGremlinBridge.gremlinToHydra()`.
-  Requires `gremlinpython` and a running Gremlin Server.
+- **`hydra.overlay.python.tinkerpop.coder`** -- Published Hydra bridge and
+  validation helpers for Python: `hydra_to_gremlin`, `gremlin_to_hydra`,
+  `validate`, `check_literal`, and literal mapping helpers.
 
 ## Build and test
 
@@ -117,20 +106,20 @@ Requires: Python 3.12+
 
 | Dependency | Version | Scope |
 |------------|---------|-------|
-| hydra-pg | 0.16.1  | api (pulls in hydra-java + hydra-kernel transitively) |
+| hydra-pg | 0.17.2  | api (group `net.fortytwo.hydra.java`; pulls in hydra-java + hydra-kernel transitively) |
 | gremlin-core | 3.8.0 | api |
 | tinkergraph-gremlin | 3.8.0 | test |
 | JUnit 5 | 5.9.2 | test |
 
 ### Python
 
-The `hydra-kernel` and `hydra-pg` packages (split out from the 0.14 rolled-up
-`hydra-python` in Hydra 0.15) provide core Hydra types and the PG model +
-validation modules (`hydra.pg.model`, `hydra.validate.pg`). HydraPop installs
-them from PyPI through standard project dependencies in `pyproject.toml`.
+The `hydra-kernel` and `hydra-pg` packages provide core Hydra types, the PG
+model, validation modules (`hydra.pg.model`, `hydra.validate.pg`), and the
+Python overlays (`hydra.overlay.python.*`). HydraPop installs them from PyPI
+through standard project dependencies in `pyproject.toml`.
 
-The `gremlinpython` package (>= 3.8.0) provides the Python Gremlin driver,
-used by `hydrapop.gremlin_bridge` to connect to a Gremlin Server.
+The `gremlinpython` package (3.8.0) provides the Python Gremlin driver,
+used by Hydra's Python TinkerPop overlay to connect to a Gremlin Server.
 
 ## Translingual data interchange
 
