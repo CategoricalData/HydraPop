@@ -20,9 +20,8 @@ import socket
 import hydra.core as core
 import hydra.pg.model as pg
 import pytest
-from hydra.dsl.python import FrozenDict
-
-from hydrapop.gremlin_bridge import gremlin_to_hydra, hydra_to_gremlin
+from hydra.overlay.python.dsl.python import FrozenDict
+from hydra.overlay.python.tinkerpop.coder import gremlin_to_hydra, hydra_to_gremlin
 
 
 GREMLIN_URL = "ws://localhost:8182/gremlin"
@@ -65,8 +64,12 @@ def _lit_str(s: str):
     return core.LiteralString(s)
 
 
+def _lit_int(i: int):
+    return core.LiteralInteger(core.IntegerValueInt32(i))
+
+
 def test_vertex_only_round_trip(g):
-    vid = _lit_str("Symptom:photophobia")
+    vid = _lit_int(101)
     vertex = pg.Vertex(
         label=pg.VertexLabel("Symptom"),
         id=vid,
@@ -84,14 +87,14 @@ def test_vertex_only_round_trip(g):
     assert len(got.edges) == 0
     got_v = next(iter(got.vertices.values()))
     assert got_v.label.value == "Symptom"
-    assert got_v.id.value == "Symptom:photophobia"
+    assert got_v.id == vid
     assert got_v.properties[pg.PropertyKey("value")].value == "photophobia"
 
 
 def test_vertex_and_edge_round_trip(g):
-    h_id = _lit_str("h-1")
-    t_id = _lit_str("Trigger:caffeine")
-    e_id = _lit_str("h-1-triggers->Trigger:caffeine")
+    h_id = _lit_int(201)
+    t_id = _lit_int(202)
+    e_id = _lit_int(203)
     headache = pg.Vertex(
         label=pg.VertexLabel("Headache"), id=h_id,
         properties=FrozenDict({pg.PropertyKey("description"): _lit_str("first")}),
@@ -119,12 +122,12 @@ def test_vertex_and_edge_round_trip(g):
     assert len(got.edges) == 1
     got_e = next(iter(got.edges.values()))
     assert got_e.label.value == "triggers"
-    assert got_e.out.value == "h-1"
-    assert got_e.in_.value == "Trigger:caffeine"
+    assert got_e.out == h_id
+    assert got_e.in_ == t_id
 
 
 def test_re_write_is_idempotent(g):
-    vid = _lit_str("Symptom:nausea")
+    vid = _lit_int(301)
     vertex = pg.Vertex(
         label=pg.VertexLabel("Symptom"), id=vid,
         properties=FrozenDict({pg.PropertyKey("value"): _lit_str("nausea")}),
@@ -146,9 +149,9 @@ def test_re_write_is_idempotent(g):
 def test_edge_with_missing_endpoints_creates_stubs(g):
     """An edge that references vertices not yet written should not crash;
     placeholder vertices are created so the edge still lands."""
-    out_id = _lit_str("v-out")
-    in_id = _lit_str("v-in")
-    e_id = _lit_str("v-out-likes->v-in")
+    out_id = _lit_int(401)
+    in_id = _lit_int(402)
+    e_id = _lit_int(403)
     edge = pg.Edge(
         label=pg.EdgeLabel("likes"), id=e_id,
         out=out_id, in_=in_id, properties=FrozenDict({}),
@@ -170,7 +173,7 @@ def test_edge_with_missing_endpoints_creates_stubs(g):
 
 
 def test_upsert_overwrites_properties(g):
-    vid = _lit_str("h-x")
+    vid = _lit_int(501)
 
     v1 = pg.Vertex(
         label=pg.VertexLabel("Headache"), id=vid,

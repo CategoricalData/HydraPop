@@ -9,9 +9,9 @@ was dropped); see ``_decode_map``.
 import json
 import os
 
-import hydra.core
 import hydra.pg.model as pg_model
-from hydra.dsl.python import FrozenDict
+import hydra.core
+from hydra.overlay.python.dsl.python import FrozenDict
 
 
 # -- Helpers --
@@ -46,6 +46,12 @@ def _decode_list(json_val, decode_fn):
 # -- Type decoders --
 
 def decode_literal_type(json_val):
+    if json_val == "binary":
+        return hydra.core.LiteralTypeBinary()
+    if json_val == "boolean":
+        return hydra.core.LiteralTypeBoolean()
+    if json_val == "string":
+        return hydra.core.LiteralTypeString()
     obj = _expect_obj(json_val)
     if "binary" in obj:
         return hydra.core.LiteralTypeBinary()
@@ -61,6 +67,10 @@ def decode_literal_type(json_val):
 
 
 def _decode_float_type(json_val):
+    if json_val == "float32":
+        return hydra.core.FloatType.FLOAT32
+    if json_val == "float64":
+        return hydra.core.FloatType.FLOAT64
     obj = _expect_obj(json_val)
     if "float32" in obj:
         return hydra.core.FloatType.FLOAT32
@@ -70,6 +80,24 @@ def _decode_float_type(json_val):
 
 
 def _decode_integer_type(json_val):
+    if json_val == "bigint":
+        return hydra.core.IntegerType.BIGINT
+    if json_val == "int8":
+        return hydra.core.IntegerType.INT8
+    if json_val == "int16":
+        return hydra.core.IntegerType.INT16
+    if json_val == "int32":
+        return hydra.core.IntegerType.INT32
+    if json_val == "int64":
+        return hydra.core.IntegerType.INT64
+    if json_val == "uint8":
+        return hydra.core.IntegerType.UINT8
+    if json_val == "uint16":
+        return hydra.core.IntegerType.UINT16
+    if json_val == "uint32":
+        return hydra.core.IntegerType.UINT32
+    if json_val == "uint64":
+        return hydra.core.IntegerType.UINT64
     obj = _expect_obj(json_val)
     if "bigint" in obj:
         return hydra.core.IntegerType.BIGINT

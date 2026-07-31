@@ -7,21 +7,22 @@ authors = []
 requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = [
-    "gremlinpython>=3.8.0",
-    "hydra-kernel>=0.16.1",
-    "hydra-pg>=0.16.1",
+    "gremlinpython==3.8.0",
+    "hydra-kernel==0.17.2",
+    "hydra-pg==0.17.2",
 ]
 
 [project.optional-dependencies]
 test = ["pytest>=8.3.4"]
 lint = ["ruff>=0.8.4"]
 check = ["pyright>=1.1.391"]
-notebook = ["ipykernel>=6.29", "nest-asyncio>=1.6"]
+notebook = ["ipykernel>=6.29", "jupyterlab>=4.4", "nest-asyncio>=1.6"]
 dev = [
     "pytest>=8.3.4",
     "ruff>=0.8.4",
     "pyright>=1.1.391",
     "ipykernel>=6.29",
+    "jupyterlab>=4.4",
     "nest-asyncio>=1.6",
 ]
 

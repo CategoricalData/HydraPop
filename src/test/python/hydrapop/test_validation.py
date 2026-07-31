@@ -11,10 +11,10 @@ the assertions below pattern-match on the typed variants.
 import hydra.error.pg as err
 import hydra.validate.pg as pg_validation
 import hydra.validation
-from hydra.dsl.python import Given, None_
+from hydra.overlay.python.dsl.python import Given, None_
+from hydra.overlay.python.tinkerpop.coder import check_literal
 
 from hydrapop.decode import load_graph, load_schema
-from hydrapop.validate import check_literal
 
 
 schema = load_schema()

@@ -4,30 +4,28 @@
       "key": "person",
       "value": {
         "label": "person",
-        "id": {"integer": {"int32": {}}},
-        "properties": [
-          {"key": "name", "value": {"string": {}}, "required": true},
-          {"key": "age", "value": {"integer": {"int32": {}}}, "required": false}]}},
+        "id": {"integer": "int32"},
+        "properties": [{"key": "name", "value": "string", "required": true}, {"key": "age", "value": {"integer": "int32"}, "required": false}]}},
     {
       "key": "software",
       "value": {
         "label": "software",
-        "id": {"integer": {"int32": {}}},
-        "properties": [{"key": "name", "value": {"string": {}}, "required": true}, {"key": "lang", "value": {"string": {}}, "required": true}]}}],
+        "id": {"integer": "int32"},
+        "properties": [{"key": "name", "value": "string", "required": true}, {"key": "lang", "value": "string", "required": true}]}}],
   "edges": [
     {
       "key": "created",
       "value": {
         "label": "created",
-        "id": {"integer": {"int32": {}}},
+        "id": {"integer": "int32"},
         "out": "person",
         "in": "software",
-        "properties": [{"key": "weight", "value": {"float": {"float64": {}}}, "required": true}]}},
+        "properties": [{"key": "weight", "value": {"float": "float64"}, "required": true}]}},
     {
       "key": "knows",
       "value": {
         "label": "knows",
-        "id": {"integer": {"int32": {}}},
+        "id": {"integer": "int32"},
         "out": "person",
         "in": "person",
-        "properties": [{"key": "weight", "value": {"float": {"float64": {}}}, "required": true}]}}]}
+        "properties": [{"key": "weight", "value": {"float": "float64"}, "required": true}]}}]}
