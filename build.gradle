@@ -40,9 +40,9 @@ tasks.register('consoleLibs', Sync) {
 }
 
 // Generates JSON data files from the example graphs and schema defined in Java.
-// Output: src/gen-main/json/*.json
+// Output: gen/json/*.json
 tasks.register('generateExampleData', JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
     mainClass = 'net.fortytwo.hydra.hydrapop.GenerateExampleData'
-    args = ['src/gen-main/json']
+    args = ['gen/json']
 }

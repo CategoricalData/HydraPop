@@ -26,7 +26,7 @@ import java.nio.file.Paths;
 
 /**
  * Generates JSON files from the example graphs and schema defined in Java.
- * The output is written to src/gen-main/json/ and can be loaded by tests
+ * The output is written to gen/json/ and can be loaded by tests
  * in any language using Hydra's JSON decoders.
  *
  * <p>This is a translingual interchange approach: the Java definitions in
@@ -37,7 +37,7 @@ import java.nio.file.Paths;
  */
 public class GenerateExampleData {
 
-    private static final String OUTPUT_BASE = "src/gen-main/json";
+    private static final String OUTPUT_BASE = "gen/json";
 
     public static void main(String[] args) throws Exception {
         String outputBase = args.length > 0 ? args[0] : OUTPUT_BASE;

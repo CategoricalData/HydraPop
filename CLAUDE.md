@@ -28,8 +28,8 @@ HydraPop/
         TinkerGraphValidationTest.java # Validation tests via TinkerPop
       python/hydrapop/
         test_validation.py            # Validation tests via JSON interchange
-    gen-main/
-      json/                         # Generated: schema + graph JSON files
+  gen/
+    json/                           # Generated: schema + graph JSON files
   build.gradle                      # Java build (Gradle)
   settings.gradle                   # Gradle settings (project name only)
   pyproject.toml                    # Python build (pip + hatchling + pytest)
@@ -39,12 +39,21 @@ HydraPop/
 
 Following Hydra's convention:
 
-- **`src/main/`** -- Hand-written code. Edit freely.
-- **`src/gen-main/`** -- Generated artifacts. Regenerate with `./gradlew generateExampleData`.
-  Do not edit by hand.
+- **`src/`** -- Hand-written code. Edit freely.
+- **`gen/<lang>/`** -- Generated artifacts, one directory per target language.
+  Regenerate with `./gradlew generateExampleData`. Do not edit by hand.
 
-The JSON files in `src/gen-main/json/` are produced by `GenerateExampleData`, which
+The JSON files in `gen/json/` are produced by `GenerateExampleData`, which
 encodes the Java-defined schema and graphs as Hydra Terms and serializes them to JSON.
+
+Hydra itself uses `dist/<lang>/<pkg>/` for generated artifacts, but those are
+publishable distribution packages (each a real Maven or PyPI build root).
+HydraPop publishes nothing, so `gen/` names the property that actually applies
+here -- generated, not hand-written -- while keeping Hydra's language-first shape.
+
+`gen/` is kept flat because everything generated here is main-side. If generated
+*test* fixtures are ever added, insert the `src/`-style split at that point
+(`gen/main/json/`, `gen/test/json/`) rather than in advance.
 
 ## Key classes
 
@@ -64,7 +73,7 @@ encodes the Java-defined schema and graphs as Hydra Terms and serializes them to
 
 - **`GenerateExampleData`** -- Encodes example data as JSON via Hydra's term
   encoder (`hydra.encode.pg.model.Model`) and JSON serializer
-  (`hydra.json.encode.Encode`). Produces `src/gen-main/json/*.json`.
+  (`hydra.json.encode.Encode`). Produces `gen/json/*.json`.
 
 ### Python
 

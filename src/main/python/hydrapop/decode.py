@@ -260,7 +260,7 @@ def _data_dir():
     # project root is 5 levels up (decode.py → hydrapop → python → main → src → root)
     project_root = os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-    return os.path.join(project_root, "src", "gen-main", "json")
+    return os.path.join(project_root, "gen", "json")
 
 
 def load_schema():
