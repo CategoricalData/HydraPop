@@ -26,10 +26,15 @@ HydraPop/
       java/net/fortytwo/hydra/hydrapop/
         HydraGremlinBridgeTest.java   # Overlay bridge tests (conversion + round-trips)
         TinkerGraphValidationTest.java # Validation tests via TinkerPop
-      python/hydrapop/
-        test_validation.py            # Validation tests via JSON interchange
+      python/
+        conftest.py                   # Shared pytest fixtures (Gremlin Server skip guard)
+        hydrapop/
+          test_validation.py          # Validation tests via JSON interchange
+          test_gremlin_bridge_roundtrip.py # Round-trip tests (needs Gremlin Server)
   gen/
     json/                           # Generated: schema + graph JSON files
+  notebooks/
+    validation.ipynb                # Interactive walkthrough (JSON + live server)
   build.gradle                      # Java build (Gradle)
   settings.gradle                   # Gradle settings (project name only)
   pyproject.toml                    # Python build (pip + hatchling + pytest)
@@ -115,7 +120,7 @@ Requires: Python 3.12+
 
 | Dependency | Version | Scope |
 |------------|---------|-------|
-| hydra-pg | 0.17.2  | api (group `net.fortytwo.hydra.java`; pulls in hydra-java + hydra-kernel transitively) |
+| hydra-pg | 0.17.2  | api (group `net.fortytwo.hydra.java`; pulls in hydra-kernel + hydra-rdf transitively) |
 | gremlin-core | 3.8.0 | api |
 | tinkergraph-gremlin | 3.8.0 | test |
 | JUnit 5 | 5.9.2 | test |
@@ -134,7 +139,7 @@ used by Hydra's Python TinkerPop overlay to connect to a Gremlin Server.
 
 Java is the source of truth for example data. The interchange flow is:
 
-1. `ExampleGraphs` (Java) defines schemas and graphs using Hydra's generated PG model builders
+1. `ExampleGraphs` (Java) defines schemas and graphs using Hydra's PG overlay DSL builders
 2. `GenerateExampleData` (Java) encodes them as Hydra Terms, serializes to JSON
 3. `hydrapop.decode` (Python) loads the JSON, decodes into `hydra.pg.model` objects
 4. Both Java and Python tests validate the same data using the same Hydra
