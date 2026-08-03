@@ -120,7 +120,7 @@ Requires: Python 3.12+
 
 | Dependency | Version | Scope |
 |------------|---------|-------|
-| hydra-pg | 0.17.2  | api (group `net.fortytwo.hydra.java`; pulls in hydra-kernel + hydra-rdf transitively) |
+| hydra-pg | 0.17.3  | api (group `net.fortytwo.hydra.java`; pulls in hydra-kernel + hydra-rdf transitively) |
 | gremlin-core | 3.8.0 | api |
 | tinkergraph-gremlin | 3.8.0 | test |
 | JUnit 5 | 5.9.2 | test |

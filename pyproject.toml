@@ -8,8 +8,8 @@ requires-python = ">=3.12"
 license = "Apache-2.0"
 dependencies = [
     "gremlinpython==3.8.0",
-    "hydra-kernel==0.17.2",
-    "hydra-pg==0.17.2",
+    "hydra-kernel==0.17.3",
+    "hydra-pg==0.17.3",
 ]
 
 [project.optional-dependencies]
